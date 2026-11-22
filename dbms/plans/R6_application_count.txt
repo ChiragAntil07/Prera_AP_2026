@@ -1,0 +1,15 @@
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=8.16..8.17 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+   Buffers: shared hit=2
+   ->  Index Only Scan using work_applications_status_idx on work_applications  (cost=0.14..8.16 rows=1 width=0) (actual time=0.001..0.001 rows=0.00 loops=1)
+         Index Cond: (status = 'Pending'::text)
+         Heap Fetches: 0
+         Index Searches: 1
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.024 ms
+ Execution Time: 0.009 ms
+(11 rows)
+

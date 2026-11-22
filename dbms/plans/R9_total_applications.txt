@@ -1,0 +1,10 @@
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=11.75..11.76 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=1)
+   ->  Seq Scan on work_applications  (cost=0.00..11.40 rows=140 width=0) (actual time=0.001..0.001 rows=0.00 loops=1)
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.019 ms
+ Execution Time: 0.006 ms
+(6 rows)
+

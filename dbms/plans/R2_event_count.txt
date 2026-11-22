@@ -1,0 +1,15 @@
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=8.16..8.17 rows=1 width=8) (actual time=0.015..0.015 rows=1.00 loops=1)
+   Buffers: shared hit=2
+   ->  Index Only Scan using event_submissions_status_idx on event_submissions  (cost=0.14..8.16 rows=1 width=0) (actual time=0.011..0.011 rows=1.00 loops=1)
+         Index Cond: (status = 'Pending'::text)
+         Heap Fetches: 1
+         Index Searches: 1
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.039 ms
+ Execution Time: 0.026 ms
+(11 rows)
+

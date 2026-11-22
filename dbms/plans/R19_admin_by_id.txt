@@ -1,0 +1,15 @@
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using admins_pkey on admins  (cost=0.18..8.20 rows=1 width=64) (actual time=0.021..0.022 rows=1.00 loops=1)
+   Index Cond: (id = (InitPlan 1).col1)
+   Index Searches: 1
+   Buffers: shared hit=2 read=1
+   InitPlan 1
+     ->  Limit  (cost=0.00..0.03 rows=1 width=32) (actual time=0.002..0.002 rows=1.00 loops=1)
+           Buffers: shared hit=1
+           ->  Seq Scan on admins admins_1  (cost=0.00..14.70 rows=470 width=32) (actual time=0.002..0.002 rows=1.00 loops=1)
+                 Buffers: shared hit=1
+ Planning Time: 0.025 ms
+ Execution Time: 0.027 ms
+(11 rows)
+

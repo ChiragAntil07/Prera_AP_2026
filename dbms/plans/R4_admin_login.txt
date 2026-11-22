@@ -1,0 +1,17 @@
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using admins_email_key on admins  (cost=0.18..8.20 rows=1 width=144) (actual time=0.305..0.306 rows=1.00 loops=1)
+   Index Cond: (email = (InitPlan 1).col1)
+   Index Searches: 1
+   Buffers: shared hit=1 read=2
+   InitPlan 1
+     ->  Limit  (cost=0.00..0.03 rows=1 width=32) (actual time=0.295..0.295 rows=1.00 loops=1)
+           Buffers: shared read=1
+           ->  Seq Scan on admins admins_1  (cost=0.00..14.70 rows=470 width=32) (actual time=0.295..0.295 rows=1.00 loops=1)
+                 Buffers: shared read=1
+ Planning:
+   Buffers: shared hit=39 read=2
+ Planning Time: 0.570 ms
+ Execution Time: 0.312 ms
+(13 rows)
+

@@ -1,0 +1,15 @@
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using "event_submissions_referenceId_idx" on event_submissions  (cost=0.23..8.24 rows=1 width=536) (actual time=0.230..0.230 rows=1.00 loops=1)
+   Index Cond: ("referenceId" = (InitPlan 1).col1)
+   Index Searches: 1
+   Buffers: shared hit=2 read=1
+   InitPlan 1
+     ->  Limit  (cost=0.00..0.08 rows=1 width=32) (actual time=0.003..0.004 rows=1.00 loops=1)
+           Buffers: shared hit=1
+           ->  Seq Scan on event_submissions event_submissions_1  (cost=0.00..11.40 rows=140 width=32) (actual time=0.003..0.003 rows=1.00 loops=1)
+                 Buffers: shared hit=1
+ Planning Time: 0.045 ms
+ Execution Time: 0.242 ms
+(11 rows)
+

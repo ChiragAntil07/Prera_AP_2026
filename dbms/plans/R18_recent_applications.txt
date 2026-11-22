@@ -1,0 +1,13 @@
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.14..1.79 rows=5 width=104) (actual time=0.001..0.001 rows=0.00 loops=1)
+   Buffers: shared hit=1
+   ->  Index Scan Backward using "work_applications_createdAt_idx" on work_applications  (cost=0.14..46.25 rows=140 width=104) (actual time=0.001..0.001 rows=0.00 loops=1)
+         Index Searches: 1
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.020 ms
+ Execution Time: 0.004 ms
+(9 rows)
+

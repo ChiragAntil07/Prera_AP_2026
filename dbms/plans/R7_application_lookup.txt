@@ -1,0 +1,14 @@
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using "work_applications_referenceId_idx" on work_applications  (cost=0.23..8.24 rows=1 width=528) (actual time=0.003..0.003 rows=0.00 loops=1)
+   Index Cond: ("referenceId" = (InitPlan 1).col1)
+   Index Searches: 0
+   InitPlan 1
+     ->  Limit  (cost=0.00..0.08 rows=1 width=32) (actual time=0.002..0.002 rows=0.00 loops=1)
+           ->  Seq Scan on work_applications work_applications_1  (cost=0.00..11.40 rows=140 width=32) (actual time=0.002..0.002 rows=0.00 loops=1)
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.040 ms
+ Execution Time: 0.009 ms
+(10 rows)
+
