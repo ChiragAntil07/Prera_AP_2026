@@ -1,187 +1,151 @@
-# Database Normalization — Prera Application
+# Database Normalization - Prera Application
 
 ## 1. Introduction
 
-Normalization is the process of organizing data in a relational database to reduce redundancy and prevent insertion, update, and deletion anomalies.
+The Prera database uses PostgreSQL through Prisma. It contains four independent
+relations:
 
-The Prera application uses PostgreSQL with Prisma ORM. Its database contains three main models:
+- `EventSubmission`
+- `WorkApplication`
+- `Admin`
+- `Feedback`
 
-- EventSubmission
-- WorkApplication
-- Admin
+This document shows the transformation and functional dependencies used to verify
+1NF, 2NF, 3NF, and BCNF.
 
-This document explains the normalization of these models up to Third Normal Form (3NF).
+## 2. Initial (unnormalized) representation
 
-## 2. Database Models
+Form submissions can be represented as flat application payloads:
 
-### 2.1 EventSubmission
+```text
+EventSubmissionPayload(
+  id, referenceId, organizerName, contactPerson, email, phone, organization,
+  eventName, category, description, eventDate, location, expectedAudience,
+  requirements, socialLinks, posterUrl, status, createdAt, updatedAt
+)
 
-Stores information about event submissions made by organizers.
+WorkApplicationPayload(
+  id, referenceId, fullName, email, phone, institution, studyYear, role,
+  applicationType, skills, experience, motivation, linkedinUrl, portfolioUrl,
+  resumeUrl, status, createdAt, updatedAt
+)
+```
 
-**Primary Key:** `id`
-
-**Unique Attribute:** `referenceId`
-
-Attributes:
-- id
-- referenceId
-- organizerName
-- contactPerson
-- email
-- phone
-- organization
-- eventName
-- category
-- description
-- eventDate
-- location
-- expectedAudience
-- requirements
-- socialLinks
-- status
-- createdAt
-- updatedAt
-
-### 2.2 WorkApplication
-
-Stores information about people applying for work opportunities.
-
-**Primary Key:** `id`
-
-**Unique Attribute:** `referenceId`
-
-Attributes:
-- id
-- referenceId
-- fullName
-- email
-- phone
-- institution
-- studyYear
-- role
-- applicationType
-- skills
-- experience
-- motivation
-- linkedinUrl
-- portfolioUrl
-- resumeUrl
-- status
-- createdAt
-- updatedAt
-
-### 2.3 Admin
-
-Stores administrator account information.
-
-**Primary Key:** `id`
-
-**Unique Attribute:** `email`
-
-Attributes:
-- id
-- name
-- email
-- password
-- createdAt
-- updatedAt
+Although these payloads are wide, they contain scalar values rather than
+repeating groups. `skills`, `requirements`, and `socialLinks` are text fields,
+not sets stored as repeated rows.
 
 ## 3. First Normal Form (1NF)
 
-A relation is in First Normal Form when:
-- Each attribute contains a single value.
-- There are no repeating groups.
-- Each row can be uniquely identified.
+The final relations have one value per column per row and a primary key.
 
-The Prera database models use individual columns for attributes such as organizer name, email, event name, application role, and status.
+| Relation | Primary key | Alternate candidate key |
+|---|---|---|
+| EventSubmission | `id` | `referenceId` |
+| WorkApplication | `id` | `referenceId` |
+| Admin | `id` | `email` |
+| Feedback | `id` | None |
 
-Each record is uniquely identified by its primary key `id`.
+### 3.1 EventSubmission in 1NF
 
-Therefore, the models are designed to satisfy 1NF, provided that fields such as `skills`, `socialLinks`, and `requirements` are stored as single values rather than repeating relational groups.
+`id`, `referenceId`, `organizerName`, `contactPerson`, `email`, `phone`,
+`organization`, `eventName`, `category`, `description`, `eventDate`, `location`,
+`expectedAudience`, `requirements`, `socialLinks`, `posterUrl`, `status`,
+`createdAt`, `updatedAt`.
+
+### 3.2 WorkApplication in 1NF
+
+`id`, `referenceId`, `fullName`, `email`, `phone`, `institution`, `studyYear`,
+`role`, `applicationType`, `skills`, `experience`, `motivation`, `linkedinUrl`,
+`portfolioUrl`, `resumeUrl`, `status`, `createdAt`, `updatedAt`.
+
+### 3.3 Admin in 1NF
+
+`id`, `name`, `email`, `password`, `createdAt`, `updatedAt`.
+
+### 3.4 Feedback in 1NF
+
+`id`, `name`, `email`, `rating`, `message`, `status`, `createdAt`, `updatedAt`.
 
 ## 4. Second Normal Form (2NF)
 
-A relation is in Second Normal Form when:
-- It is in 1NF.
-- Every non-prime attribute is fully dependent on the entire candidate key.
-- No partial dependency exists.
+Each final relation has a single-column primary key. Therefore there can be no
+partial dependency on only part of a composite key.
 
-In the Prera schema, each model uses a single-attribute primary key:
+Non-key attributes depend on the whole relation key:
 
-- EventSubmission: `id`
-- WorkApplication: `id`
-- Admin: `id`
+- `id -> all attributes` for EventSubmission
+- `id -> all attributes` for WorkApplication
+- `id -> all attributes` for Admin
+- `id -> all attributes` for Feedback
 
-Since the primary keys are not composite, partial dependencies cannot occur with respect to these primary keys.
+The unique alternate keys also determine the corresponding complete record:
 
-Hence, the models satisfy the primary-key based requirement of 2NF.
+- `referenceId -> all EventSubmission attributes`
+- `referenceId -> all WorkApplication attributes`
+- `email -> all Admin attributes`
+
+Thus all relations satisfy 2NF.
 
 ## 5. Third Normal Form (3NF)
 
-A relation is in Third Normal Form when:
-- It is in 2NF.
-- Non-key attributes do not depend transitively on the primary key through another non-key attribute.
+No non-key attribute is dependent on another non-key attribute.
 
-### EventSubmission
-
-Functional dependency:
-
-`id → all other attributes`
-
-Additionally:
-
-`referenceId → all other attributes`
-
-Because `referenceId` is unique, it acts as an alternate candidate key.
-
-### WorkApplication
-
-Functional dependency:
-
-`id → all other attributes`
-
-Additionally:
-
-`referenceId → all other attributes`
-
-Because `referenceId` is unique, it acts as an alternate candidate key.
-
-### Admin
-
-Functional dependency:
-
-`id → name, email, password, createdAt, updatedAt`
-
-Additionally:
-
-`email → name, password, createdAt, updatedAt`
-
-Because `email` is unique, it acts as an alternate candidate key.
-
-No transitive dependencies are explicitly represented in the provided Prisma schema. Based on the declared attributes and keys, the models are designed to satisfy 3NF.
-
-## 6. Functional Dependencies Summary
-
-| Model | Candidate Key(s) | Functional Dependency |
+| Relation | Candidate key(s) | Functional dependencies |
 |---|---|---|
-| EventSubmission | id, referenceId | id → all attributes |
-| WorkApplication | id, referenceId | id → all attributes |
-| Admin | id, email | id → all attributes |
+| EventSubmission | `id`, `referenceId` | `id -> all attributes`; `referenceId -> all attributes` |
+| WorkApplication | `id`, `referenceId` | `id -> all attributes`; `referenceId -> all attributes` |
+| Admin | `id`, `email` | `id -> all attributes`; `email -> all attributes` |
+| Feedback | `id` | `id -> all attributes` |
 
-## 7. Normalization Benefits
+Examples that do **not** create transitive dependencies include `status`,
+`createdAt`, and `updatedAt`: they describe the submission or feedback record
+itself rather than being determined through another non-key attribute.
 
-Normalization provides the following benefits to the Prera application:
+Therefore the relations satisfy 3NF.
 
-- Reduces unnecessary data redundancy.
-- Maintains consistency in stored records.
-- Prevents insertion, update, and deletion anomalies.
-- Improves database organization.
-- Simplifies database maintenance.
+## 6. Boyce-Codd Normal Form (BCNF)
 
-## 8. Conclusion
+A relation is in BCNF if every determinant is a candidate key.
 
-The Prera application's database consists of EventSubmission, WorkApplication, and Admin models.
+- EventSubmission determinants: `id` and `referenceId`; both are candidate keys.
+- WorkApplication determinants: `id` and `referenceId`; both are candidate keys.
+- Admin determinants: `id` and `email`; both are candidate keys.
+- Feedback determinant: `id`; it is the candidate key.
 
-Each model uses a single-column primary key and includes unique candidate keys where applicable. The schema is designed to satisfy 1NF, 2NF, and 3NF based on the declared attributes and constraints.
+No valid non-key determinant remains. The final schema is therefore in BCNF.
 
-The normalized structure provides a reliable foundation for managing event submissions, work applications, and administrator accounts.
+## 7. Benefits
+
+- Submission and application details are stored only once per record.
+- Unique reference IDs and admin emails prevent duplicate natural identifiers.
+- Independent feedback, event, application, and admin tables avoid update anomalies.
+- Status values can be indexed and updated without duplicating nested records.
+
+## 8. Entity relationships
+
+The four relations are independent application entities with no foreign-key
+relationships in the current Prisma schema:
+
+```mermaid
+erDiagram
+    EVENT_SUBMISSION {
+        string id PK
+        string referenceId UK
+        string status
+    }
+    WORK_APPLICATION {
+        string id PK
+        string referenceId UK
+        string status
+    }
+    ADMIN {
+        string id PK
+        string email UK
+    }
+    FEEDBACK {
+        string id PK
+        string status
+        integer rating
+    }
+```

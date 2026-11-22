@@ -8,20 +8,47 @@
 
 ## Query Performance Results
 
-| Query | Purpose | Execution Time | Plan File |
-|---|---|---|---|
-| R1_events | Approved events | 0.074 ms | plans/R1_events.txt |
-| R2_event_count | Pending event count | 0.026 ms | plans/R2_event_count.txt |
-| R3_event_lookup | Event by reference ID | 0.242 ms | plans/R3_event_lookup.txt |
-| R4_admin_login | Admin email lookup | 0.312 ms | plans/R4_admin_login.txt |
-| R5_applications | Pending applications | 0.014 ms | plans/R5_applications.txt |
-| R6_application_count | Pending application count | 0.009 ms | plans/R6_application_count.txt |
-| R7_application_lookup | Application by reference ID | 0.009 ms | plans/R7_application_lookup.txt |
-| R8_total_events | Total events | 0.009 ms | plans/R8_total_events.txt |
-| R9_total_applications | Total applications | 0.006 ms | plans/R9_total_applications.txt |
-| R17_recent_events | 5 recent events | 0.168 ms | plans/R17_recent_events.txt |
-| R18_recent_applications | 5 recent applications | 0.004 ms | plans/R18_recent_applications.txt |
-| R19_admin_by_id | Admin ID lookup | 0.027 ms | plans/R19_admin_by_id.txt |
+The existing result is one measured run. The remaining run columns are marked
+`Not measured` until a local PostgreSQL instance is available and each query is
+executed three times.
+
+| Query | Type | What it does | Run 1 (ms) | Run 2 (ms) | Run 3 (ms) | Average (ms) | Scan type |
+|---|---|---|---:|---:|---:|---:|---|
+| R1 | READ | Approved event listing | 0.074 | Not measured | Not measured | 0.074 | Index Scan |
+| R2 | READ | Pending event count | 0.026 | Not measured | Not measured | 0.026 | Index Only Scan |
+| R3 | READ | Event lookup by reference ID | 0.242 | Not measured | Not measured | 0.242 | Index Scan |
+| R4 | READ | Admin login by email | 0.312 | Not measured | Not measured | 0.312 | Index Scan |
+| R5 | READ | Pending application listing | 0.014 | Not measured | Not measured | 0.014 | Index Scan |
+| R6 | READ | Pending application count | 0.009 | Not measured | Not measured | 0.009 | Index Only Scan |
+| R7 | READ | Application lookup by reference ID | 0.009 | Not measured | Not measured | 0.009 | Index Scan |
+| R8 | READ | Total event count | 0.009 | Not measured | Not measured | 0.009 | Seq Scan |
+| R9 | READ | Total application count | 0.006 | Not measured | Not measured | 0.006 | Seq Scan |
+| R10 | READ | Pending event count | Not measured | Not measured | Not measured | — | — |
+| R11 | READ | Pending application count | Not measured | Not measured | Not measured | — | — |
+| R12 | READ | Approved event count | Not measured | Not measured | Not measured | — | — |
+| R13 | READ | Approved application count | Not measured | Not measured | Not measured | — | — |
+| R14 | READ | Event submissions under review | Not measured | Not measured | Not measured | — | — |
+| R15 | READ | Applications under review | Not measured | Not measured | Not measured | — | — |
+| R16 | READ | Shortlisted applications | Not measured | Not measured | Not measured | — | — |
+| R17 | READ | Five recent events | 0.168 | Not measured | Not measured | 0.168 | Index Scan |
+| R18 | READ | Five recent applications | 0.004 | Not measured | Not measured | 0.004 | Index Scan |
+| R19 | READ | Admin lookup by ID | 0.027 | Not measured | Not measured | 0.027 | Index Scan |
+| R20 | READ | Admin lookup by email | Not measured | Not measured | Not measured | — | — |
+| R21 | READ | Approved public feedback | Not measured | Not measured | Not measured | — | — |
+| R22 | READ | Filtered feedback listing | Not measured | Not measured | Not measured | — | — |
+| R23 | READ | Filtered feedback count | Not measured | Not measured | Not measured | — | — |
+| R24 | READ | Feedback lookup by ID | Not measured | Not measured | Not measured | — | — |
+| W1 | WRITE | Create event submission | Not measured | Not measured | Not measured | — | — |
+| W2 | WRITE | Update event status | Not measured | Not measured | Not measured | — | — |
+| W3 | WRITE | Delete event | Not measured | Not measured | Not measured | — | — |
+| W4 | WRITE | Create application | Not measured | Not measured | Not measured | — | — |
+| W5 | WRITE | Update application status | Not measured | Not measured | Not measured | — | — |
+| W6 | WRITE | Delete application | Not measured | Not measured | Not measured | — | — |
+| W7 | WRITE | Update admin | Not measured | Not measured | Not measured | — | — |
+| W8 | WRITE | Create admin | Not measured | Not measured | Not measured | — | — |
+| W9 | WRITE | Create feedback | Not measured | Not measured | Not measured | — | — |
+| W10 | WRITE | Update feedback status | Not measured | Not measured | Not measured | — | — |
+| W11 | WRITE | Delete feedback | Not measured | Not measured | Not measured | — | — |
 
 ## Observations
 - PostgreSQL execution plans were captured for event, application and admin read queries.
@@ -33,4 +60,6 @@
 
 ## Conclusion
 EXPLAIN ANALYZE was used to measure execution times and inspect query plans.
-All recorded timings are directly backed by files in dbms/plans/.
+Recorded timings for the 12 completed reads are directly backed by files in
+`dbms/plans/`. The remaining rows are intentionally marked as not measured rather
+than estimated or fabricated.

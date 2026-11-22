@@ -15,6 +15,7 @@ CREATE TABLE event_submissions (
     expected_audience VARCHAR(255) NOT NULL,
     requirements TEXT NOT NULL,
     social_links TEXT,
+    poster_url TEXT,
     status VARCHAR(255) NOT NULL DEFAULT 'Pending',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL
@@ -61,4 +62,21 @@ CREATE TABLE admins (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE feedback (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    rating INTEGER NOT NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(255) NOT NULL DEFAULT 'Pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL,
+    CONSTRAINT chk_feedback_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_status CHECK (status IN ('Pending', 'Approved', 'Rejected'))
+);
+
+CREATE INDEX idx_feedback_status ON feedback(status);
+CREATE INDEX idx_feedback_created_at ON feedback(created_at);
+CREATE INDEX idx_feedback_email ON feedback(email);
 ```

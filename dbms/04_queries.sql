@@ -2,6 +2,8 @@
 -- AP CP1 - APPLICATION DATABASE QUERIES
 -- PostgreSQL
 -- ============================================
+-- Named parameters (:name) must be bound before execution in an application
+-- or replaced with literals when running EXPLAIN manually.
 
 -- ================= READ QUERIES =================
 
@@ -213,3 +215,54 @@ WHERE email = :email;
 -- W8: Create admin during seeding
 INSERT INTO admins (id, name, email, password, created_at, updated_at)
 VALUES (:id, :name, :email, :password, NOW(), NOW());
+
+-- ================= FEEDBACK QUERIES =================
+
+-- R21: Fetch approved feedback for the public page
+SELECT id, name, rating, message, created_at
+FROM feedback
+WHERE status = 'Approved'
+ORDER BY created_at DESC;
+
+-- R22: Fetch feedback with status/search filters and pagination
+SELECT *
+FROM feedback
+WHERE (:status IS NULL OR status = :status)
+  AND (
+      :search IS NULL
+      OR name ILIKE '%' || :search || '%'
+      OR email ILIKE '%' || :search || '%'
+      OR message ILIKE '%' || :search || '%'
+  )
+ORDER BY created_at DESC
+LIMIT :limit OFFSET :offset;
+
+-- R23: Count feedback with optional status/search filters
+SELECT COUNT(*)
+FROM feedback
+WHERE (:status IS NULL OR status = :status)
+  AND (
+      :search IS NULL
+      OR name ILIKE '%' || :search || '%'
+      OR email ILIKE '%' || :search || '%'
+      OR message ILIKE '%' || :search || '%'
+  );
+
+-- R24: Find feedback by ID
+SELECT *
+FROM feedback
+WHERE id = :id
+LIMIT 1;
+
+-- W9: Create feedback submission
+INSERT INTO feedback (id, name, email, rating, message, status, created_at, updated_at)
+VALUES (:id, :name, :email, :rating, :message, 'Pending', NOW(), NOW());
+
+-- W10: Update feedback status
+UPDATE feedback
+SET status = :status, updated_at = NOW()
+WHERE id = :id;
+
+-- W11: Delete feedback
+DELETE FROM feedback
+WHERE id = :id;
